@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLOCK BOCK — BNB Testnet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Kanit:wght@300;400;700&display=swap');
+
+:root {
+  --bg: #020408;
+  --grid-bg: #050c14;
+  --bnb: #F0B90B;
+  --bnb2: #ffdd55;
+  --cyan: #00f5ff;
+  --magenta: #ff00aa;
+  --green: #00ff88;
+  --red: #ff3355;
+  --dim: #0a1628;
+  --border: rgba(0,245,255,0.15);
+  --text: #c8e8ff;
+  --muted: #4a6a8a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Share Tech Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  user-select: none;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  pointer-events: none; z-index: 1000;
+}
+body::after {
+  content:''; position:fixed; inset:0;
+  background-image: linear-gradient(rgba(0,245,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px; pointer-events:none; z-index:0;
+}
+.app { position:relative; z-index:1; width:100%; max-width:1100px; padding:0 16px; }
+header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 0; border-bottom:1px solid var(--border); margin-bottom:20px; flex-wrap:wrap; gap:8px;
+}
+.logo { font-family:'Orbitron',monospace; font-weight:900; font-size:22px; letter-spacing:4px; color:var(--cyan); text-shadow:0 0 20px rgba(0,245,255,0.5); }
+.logo span { color:var(--bnb); text-shadow:0 0 20px rgba(240,185,11,0.5); }
+.header-chips { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.chip { display:flex; align-items:center; gap:6px; background:rgba(0,245,255,0.04); border:1px solid var(--border); border-radius:6px; padding:6px 12px; font-size:12px; }
+.chip-bnb { border-color:rgba(240,185,11,0.3); color:var(--bnb); }
+.chip-green { border-color:rgba(0,255,136,0.3); color:var(--green); }
+.dot { width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite; }
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.layout { display:grid; grid-template-columns:200px 1fr 200px; gap:20px; align-items:start; }
+.side { display:flex; flex-direction:column; gap:14px; }
+.panel {
+  background:var(--dim); border:1px solid var(--border); border-radius:8px; padding:14px;
+  position:relative; overflow:hidden;
+}
+.panel::before {
+  content:''; position:absolute; top:0;left:0;right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent); opacity:0.4;
+}
+.p-title { font-family:'Orbitron',monospace; font-size:10px; letter-spacing:3px; color:var(--cyan); text-transform:uppercase; margin-bottom:12px; opacity:0.8; }
+.score-num { font-family:'Orbitron',monospace; font-weight:900; font-size:28px; color:var(--bnb); text-shadow:0 0 20px rgba(240,185,11,0.5); line-height:1; }
+.stat-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:11px; }
+.stat-row:last-child { border-bottom:none; }
+.stat-label { color:var(--muted); }
+.stat-val { color:var(--text); font-weight:bold; }
+.stat-val.bnb { color:var(--bnb); }
+.stat-val.green { color:var(--green); }
+#next-canvas { display:block; margin:0 auto; background:var(--grid-bg); border:1px solid rgba(0,245,255,0.08); border-radius:4px; }
+.w-balance { text-align:center; padding:10px; background:rgba(240,185,11,0.05); border:1px solid rgba(240,185,11,0.15); border-radius:6px; margin-bottom:10px; }
+.w-num { font-family:'Orbitron',monospace; font-size:20px; color:var(--bnb); text-shadow:0 0 20px rgba(240,185,11,0.5); }
+.w-sub { font-size:10px; color:var(--muted); margin-top:2px; }
+.inp { width:100%; background:rgba(0,0,0,0.4); border:1px solid rgba(0,245,255,0.12); border-radius:5px; padding:7px 10px; color:var(--text); font-family:'Share Tech Mono',monospace; font-size:12px; margin-bottom:7px; transition:border-color 0.2s; }
+.inp:focus { outline:none; border-color:var(--cyan); }
+.btn { width:100%; padding:8px; border-radius:5px; border:none; cursor:pointer; font-family:'Orbitron',monospace; font-size:10px; letter-spacing:2px; font-weight:700; transition:all 0.15s; margin-bottom:6px; display:flex; align-items:center; justify-content:center; gap:6px; }
+.btn:last-child { margin-bottom:0; }
+.btn:disabled { opacity:0.3; cursor:not-allowed; }
+.btn-bnb { background:linear-gradient(135deg,var(--bnb),#c8960a); color:#020408; }
+.btn-bnb:hover:not(:disabled) { box-shadow:0 0 20px rgba(240,185,11,0.5); transform:translateY(-1px); }
+.btn-cyan { background:transparent; border:1px solid var(--cyan); color:var(--cyan); }
+.btn-cyan:hover:not(:disabled) { background:rgba(0,245,255,0.08); box-shadow:0 0 20px rgba(0,245,255,0.5); }
+.btn-red { background:transparent; border:1px solid var(--red); color:var(--red); }
+.btn-red:hover:not(:disabled) { background:rgba(255,51,85,0.08); }
+.tx-log { max-height:120px; overflow-y:auto; }
+.tx-row { display:flex; align-items:flex-start; gap:6px; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:10px; color:var(--muted); }
+.tx-row:last-child{border:none;}
+.tx-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.tx-link{color:rgba(88,166,255,0.8);cursor:pointer;word-break:break-all;}
+.tx-link:hover{color:#58a6ff;}
+.bet-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:7px; }
+.bet-btn { background:rgba(0,245,255,0.04); border:1px solid rgba(0,245,255,0.12); border-radius:4px; padding:5px; color:var(--cyan); font-size:10px; cursor:pointer; font-family:'Share Tech Mono',monospace; transition:all 0.15s; }
+.bet-btn:hover { background:rgba(0,245,255,0.1); border-color:var(--cyan); }
+.bet-btn.active { background:rgba(240,185,11,0.1); border-color:var(--bnb); color:var(--bnb); }
+.game-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.canvas-frame { position:relative; padding:3px; background:linear-gradient(135deg,var(--cyan),var(--magenta),var(--bnb),var(--cyan)); border-radius:6px; background-size:300% 300%; animation:gradShift 4s linear infinite; }
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.canvas-inner { background:var(--grid-bg); border-radius:4px; overflow:hidden; }
+#game-canvas { display:block; }
+.overlay {
+  position:absolute; inset:3px; border-radius:4px; background:rgba(2,4,8,0.9);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  backdrop-filter:blur(4px); z-index:10;
+}
+.overlay-title { font-family:'Orbitron',monospace; font-weight:900; font-size:26px; letter-spacing:6px; text-align:center; }
+.overlay-sub { font-size:12px; color:var(--muted); text-align:center; line-height:1.8; max-width:220px; }
+.overlay-btn { padding:12px 32px; background:linear-gradient(135deg,var(--bnb),#c8960a); border:none; border-radius:6px; color:#020408; font-family:'Orbitron',monospace; font-weight:900; font-size:13px; letter-spacing:3px; cursor:pointer; box-shadow:0 0 20px rgba(240,185,11,0.5); transition:all 0.15s; }
+.overlay-btn:hover { transform:scale(1.05); box-shadow:0 0 40px rgba(240,185,11,0.7); }
+.overlay-btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+.controls-hint { display:flex; gap:16px; font-size:11px; color:var(--muted); flex-wrap:wrap; justify-content:center; }
+.key { display:inline-flex; align-items:center; justify-content:center; background:rgba(0,245,255,0.06); border:1px solid rgba(0,245,255,0.2); border-radius:4px; padding:2px 8px; font-size:11px; color:var(--cyan); margin-right:4px; }
+.level-bar-bg { background:rgba(0,0,0,0.3); border-radius:3px; height:4px; margin-top:6px; overflow:hidden; }
+.level-bar { height:100%; background:linear-gradient(90deg,var(--cyan),var(--magenta)); border-radius:3px; transition:width 0.3s; }
+#toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(60px); background:var(--dim); border:1px solid var(--border); border-radius:6px; padding:10px 20px; font-size:13px; font-weight:700; box-shadow:0 8px 32px rgba(0,0,0,0.6); transition:transform 0.2s; z-index:2000; white-space:nowrap; max-width:90vw; text-align:center; }
+#toast.show { transform:translateX(-50%) translateY(0); }
+.cpop { position:fixed; pointer-events:none; font-size:20px; animation:cpopUp 1.4s ease-out forwards; z-index:1999; }
+@keyframes cpopUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-90px) scale(0.3);opacity:0}}
+#pending { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(6px); z-index:500; align-items:center; justify-content:center; flex-direction:column; gap:12px; }
+#pending.show{display:flex;}
+.spin { font-size:44px; animation:spin360 1s linear infinite; }
+@keyframes spin360{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+#connect-screen { position:fixed; inset:0; z-index:900; background:var(--bg); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:24px; padding:24px; }
+.c-logo { font-family:'Orbitron',monospace; font-weight:900; font-size:42px; letter-spacing:8px; color:var(--cyan); text-shadow:0 0 20px rgba(0,245,255,0.5), 0 0 60px rgba(0,245,255,0.3); text-align:center; }
+.c-logo span { color:var(--bnb); text-shadow:0 0 20px rgba(240,185,11,0.5); }
+.c-box { background:var(--dim); border:1px solid var(--border); border-radius:12px; padding:32px; max-width:400px; width:100%; }
+.c-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:13px; color:var(--muted); }
+.c-icon { font-size:18px; width:26px; text-align:center; }
+hr.c-divider { border:none; border-top:1px solid rgba(0,245,255,0.08); margin:16px 0; }
+.c-btn { width:100%; padding:13px; border:none; border-radius:6px; cursor:pointer; font-family:'Orbitron',monospace; font-weight:900; font-size:12px; letter-spacing:3px; transition:all 0.15s; margin-bottom:8px; }
+.c-btn:last-child{margin:0;}
+.c-btn-bnb { background:linear-gradient(135deg,var(--bnb),#c8960a); color:#020408; box-shadow:0 0 20px rgba(240,185,11,0.5); }
+.c-btn-bnb:hover { transform:translateY(-2px); box-shadow:0 0 40px rgba(240,185,11,0.6); }
+.c-btn-demo { background:transparent; border:1px solid rgba(0,245,255,0.25); color:var(--cyan); }
+.c-btn-demo:hover { background:rgba(0,245,255,0.06); }
+.status-banner { background:rgba(255,0,170,0.08); border:1px solid rgba(255,0,170,0.3); border-radius:6px; padding:8px 12px; font-size:11px; color:var(--magenta); margin-bottom:8px; display:none; }
+.contract-info { background:rgba(0,0,0,0.3); border:1px solid rgba(88,166,255,0.15); border-radius:6px; padding:10px; font-size:10px; color:var(--muted); text-align:center; line-height:1.8; margin-top:8px; }
+.contract-info a { color:rgba(88,166,255,0.8); text-decoration:none; }
+.contract-info a:hover { text-decoration:underline; }
+.in-game-badge { background:rgba(255,0,170,0.1); border:1px solid rgba(255,0,170,0.3); border-radius:4px; padding:3px 8px; font-size:10px; color:var(--magenta); }
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:rgba(0,245,255,0.12);border-radius:2px;}
+
+@media(max-width:700px){
+  .layout{grid-template-columns:1fr;}
+  .side:first-child,.side:last-child{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="pending">
+  <div class="spin">⚙️</div>
+  <div style="font-family:'Orbitron',monospace;color:var(--bnb);letter-spacing:3px;font-size:14px;">PROCESSING TX</div>
+  <div id="pend-msg" style="color:var(--muted);font-size:12px;">กรุณายืนยันใน MetaMask</div>
+</div>
+
+<div id="connect-screen">
+  <div class="c-logo">BLOCK<span>BOCK</span></div>
+  <div style="color:var(--muted);font-size:12px;letter-spacing:2px;text-align:center;">เกมต่อบล็อค · BNB Testnet · เดิมพันด้วย BNB จริง</div>
+  <div class="c-box">
+    <div class="c-row"><div class="c-icon">🦊</div>เชื่อมต่อ MetaMask (BSC Testnet)</div>
+    <div class="c-row"><div class="c-icon">🪙</div>เติมเหรียญ → วาง Bet → เล่น</div>
+    <div class="c-row"><div class="c-icon">🏆</div>ชนะ = Bet × คะแนน ÷ 1000 (สูงสุด 10×)</div>
+    <div class="c-row"><div class="c-icon">💸</div>ถอน BNB กลับ Wallet ได้เลย</div>
+    <hr class="c-divider">
+    <div id="cs-status" class="status-banner"></div>
+    <button class="c-btn c-btn-bnb" id="cs-connect-btn" onclick="connectWallet()">🦊 CONNECT METAMASK</button>
+    <button class="c-btn c-btn-demo" onclick="playDemo()">▶ DEMO MODE </button>
+    <div class="contract-info">
+      Contract: <a id="cs-contract-link" href="#" target="_blank">
+        <span id="cs-contract-addr">ยังไม่ได้ deploy</span>
+      </a><br>
+      <span style="color:rgba(255,200,0,0.7);">⚠️ ต้องอยู่บน BSC Testnet (Chain ID: 97)</span><br>
+      <a href="https://testnet.bnbchain.org/faucet-smart" target="_blank">🚰 รับ BNB ฟรีที่ Faucet</a>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="main-app" style="display:none">
+  <header>
+    <div class="logo">BLOCK<span>BOCK</span></div>
+    <div class="header-chips">
+      <div class="chip"><div class="dot"></div> <span id="h-network">BSC Testnet</span></div>
+      <div class="chip chip-bnb">🪙 <span id="h-bnb">0.0000</span> BNB</div>
+      <div class="chip chip-green">🏆 <span id="h-score">0</span></div>
+      <div class="chip" style="color:var(--muted);font-size:11px;" id="h-addr">--</div>
+      <button class="bet-btn" style="padding:6px 12px;" onclick="refreshBalances()">↺</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="side">
+      <div class="panel">
+        <div class="p-title">◈ SCORE</div>
+        <div class="score-num" id="score-disp">0</div>
+        <div style="margin-top:10px;">
+          <div class="stat-row"><span class="stat-label">LEVEL</span><span class="stat-val" id="level-disp">1</span></div>
+          <div class="stat-row"><span class="stat-label">LINES</span><span class="stat-val" id="lines-disp">0</span></div>
+          <div class="stat-row"><span class="stat-label">BEST</span><span class="stat-val bnb" id="best-disp">0</span></div>
+        </div>
+        <div class="level-bar-bg"><div class="level-bar" id="level-bar" style="width:0%"></div></div>
+      </div>
+      <div class="panel">
+        <div class="p-title">◈ NEXT</div>
+        <canvas id="next-canvas" width="100" height="80"></canvas>
+      </div>
+      <div class="panel">
+        <div class="p-title">◈ CONTROLS</div>
+        <div style="font-size:11px;line-height:2;color:var(--muted);">
+          <div><span class="key">←→</span> เลื่อน</div>
+          <div><span class="key">↑</span> หมุน</div>
+          <div><span class="key">↓</span> เร็วขึ้น</div>
+          <div><span class="key">SPACE</span> ดรอป</div>
+          <div><span class="key">P</span> หยุด/เล่น</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-wrap">
+      <div class="canvas-frame">
+        <div class="canvas-inner" style="position:relative;">
+          <canvas id="game-canvas" width="300" height="600"></canvas>
+          <div class="overlay" id="overlay">
+            <div class="overlay-title" style="color:var(--cyan);text-shadow:0 0 20px rgba(0,245,255,0.5);">BLOCK<span style="color:var(--bnb)">BOCK</span></div>
+            <div class="overlay-sub" id="overlay-sub">วาง Bet แล้วกดเริ่ม!<br><span style="color:var(--bnb)" id="overlay-bet-info"></span></div>
+            <button class="overlay-btn" id="start-btn" onclick="startGame()">▶ START GAME</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls-hint">
+        <span><span class="key">←→</span>เลื่อน</span>
+        <span><span class="key">↑</span>หมุน</span>
+        <span><span class="key">↓</span>เร็ว</span>
+        <span><span class="key">SPACE</span>ดรอป</span>
+        <span><span class="key">P</span>พัก</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="p-title">◈ WALLET</div>
+        <div class="w-balance">
+          <div class="w-num" id="bnb-ingame">0.0000</div>
+          <div class="w-sub">BNB ในเกม</div>
+        </div>
+        <div style="text-align:center;margin-bottom:10px;font-size:11px;color:var(--muted);">
+          กระเป๋า: <span id="bnb-wallet" style="color:var(--text);">0.0000</span> BNB
+        </div>
+        <div id="active-bet-row" style="display:none;margin-bottom:8px;">
+          <div class="in-game-badge" style="text-align:center;">🎲 Active Bet: <span id="active-bet-amt">0</span> BNB</div>
+        </div>
+        <input type="number" class="inp" id="dep-inp" placeholder="จำนวน tBNB ที่จะเติม" step="0.001" min="0.0001">
+        <button class="btn btn-bnb" id="dep-btn" onclick="deposit()">⬆ DEPOSIT tBNB</button>
+        <button class="btn btn-cyan" id="wdraw-btn" onclick="withdraw()">⬇ WITHDRAW ทั้งหมด</button>
+        <input type="number" class="inp" id="wdraw-part-inp" placeholder="ถอนบางส่วน (tBNB)" step="0.001" min="0.0001" style="margin-top:4px;">
+        <button class="btn btn-red" id="wdraw-part-btn" onclick="withdrawPartial()">⬇ WITHDRAW บางส่วน</button>
+      </div>
+
+      <div class="panel">
+        <div class="p-title">◈ PLACE BET</div>
+        <div class="bet-grid" id="bet-grid">
+          <button class="bet-btn" onclick="setBet(0.001)">0.001</button>
+          <button class="bet-btn" onclick="setBet(0.005)">0.005</button>
+          <button class="bet-btn" onclick="setBet(0.01)">0.01</button>
+          <button class="bet-btn" onclick="setBet(0.05)">0.05</button>
+        </div>
+        <input type="number" class="inp" id="bet-inp" placeholder="หรือใส่เอง (tBNB)" step="0.001" min="0.0001">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:6px;line-height:1.6;">
+          BET: <span id="cur-bet" style="color:var(--bnb);font-weight:bold;">0.000 BNB</span><br>
+          ชนะ = BET × คะแนน ÷ 1000 (max 10×)
+        </div>
+        <div class="stat-row"><span class="stat-label">เดิมพันรวม</span><span class="stat-val bnb" id="total-bet">0.000</span></div>
+        <div class="stat-row"><span class="stat-label">ชนะรวม</span><span class="stat-val green" id="total-won">0.000</span></div>
+        <div class="stat-row"><span class="stat-label">เกมทั้งหมด</span><span class="stat-val" id="games-played">0</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="p-title">◈ TX LOG</div>
+        <div class="tx-log" id="tx-log">
+          <div style="color:var(--muted);font-size:10px;text-align:center;padding:8px;">NO TXS YET</div>
+        </div>
+        <div style="margin-top:8px;text-align:center;">
+          <a id="bscscan-link" href="https://testnet.bscscan.com" target="_blank" style="color:rgba(88,166,255,0.7);font-size:10px;text-decoration:none;">🔍 BscScan</a>
+          &nbsp;·&nbsp;
+          <a href="https://testnet.bnbchain.org/faucet-smart" target="_blank" style="color:rgba(88,166,255,0.7);font-size:10px;text-decoration:none;">🚰 Faucet</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const CONFIG = {
+  CONTRACT_ADDRESS: '0x93C98B5c2f099e394f20033D98A1B134a58Ed978',
+  BSC_TESTNET_CHAIN_ID: '0x61',
+  BSC_TESTNET: {
+    chainId: '0x61',
+    chainName: 'BSC Testnet',
+    nativeCurrency: { name:'BNB', symbol:'BNB', decimals:18 },
+    rpcUrls: ['https://data-seed-prebsc-1-s1.bnbchain.org:8545'],
+    blockExplorerUrls: ['https://testnet.bscscan.com'],
+  },
+  BSCSCAN_BASE: 'https://testnet.bscscan.com',
+  // ✅ RPC สำหรับ eth_call โดยตรง (ไม่ผ่าน MetaMask เพื่อหลีกเลี่ยงปัญหา)
+  RPC_URL: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545',
+};
+
+// ============================================================
+// DEBUG LOGGER
+// ============================================================
+function dbg(msg) {
+  console.log('[BB]', msg);
+  const el = document.getElementById('debug-log');
+  if (el) {
+    const time = new Date().toLocaleTimeString('th-TH');
+    el.innerHTML = `<div>[${time}] ${msg}</div>` + el.innerHTML;
+    // keep only last 10 lines
+    const lines = el.children;
+    while (lines.length > 10) el.removeChild(lines[lines.length-1]);
+  }
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let W = {
+  demo: false,
+  address: null,
+  walletBal: 0,
+  inGameBal: 0,
+  activeBet: 0,
+  inGame: false,
+  bet: 0,
+  totalBet: 0,
+  totalWon: 0,
+  gamesPlayed: 0,
+  txs: [],
+};
+
+// ============================================================
+// TETRIS ENGINE
+// ============================================================
+const COLS=10, ROWS=20, BLOCK=30;
+const PIECES = [
+  { shape:[[1,1,1,1]], color:'#00f5ff', name:'I' },
+  { shape:[[1,1],[1,1]], color:'#F0B90B', name:'O' },
+  { shape:[[0,1,0],[1,1,1]], color:'#ff00aa', name:'T' },
+  { shape:[[1,0],[1,0],[1,1]], color:'#ff6600', name:'L' },
+  { shape:[[0,1],[0,1],[1,1]], color:'#0088ff', name:'J' },
+  { shape:[[0,1,1],[1,1,0]], color:'#00ff88', name:'S' },
+  { shape:[[1,1,0],[0,1,1]], color:'#ff3355', name:'Z' },
+];
+
+let canvas, ctx, nextCanvas, nextCtx;
+let board, piece, nextPiece;
+let score, level, lines, gameOver, paused, running;
+let dropInterval, lastTime, dropCounter;
+let bestScore = 0;
+
+function initBoard() { board = Array.from({length:ROWS},()=>Array(COLS).fill(0)); }
+function randomPiece() {
+  const p = PIECES[Math.floor(Math.random()*PIECES.length)];
+  return { shape:p.shape.map(r=>[...r]), color:p.color, name:p.name,
+           x:Math.floor(COLS/2)-Math.floor(p.shape[0].length/2), y:0 };
+}
+function rotate(shape) {
+  const r=shape.length, c=shape[0].length;
+  const res=Array.from({length:c},()=>Array(r).fill(0));
+  for(let i=0;i<r;i++) for(let j=0;j<c;j++) res[j][r-1-i]=shape[i][j];
+  return res;
+}
+function collide(p,dx=0,dy=0,sh=null) {
+  const shape=sh||p.shape;
+  for(let r=0;r<shape.length;r++) for(let c=0;c<shape[r].length;c++) {
+    if(!shape[r][c]) continue;
+    const nx=p.x+c+dx, ny=p.y+r+dy;
+    if(nx<0||nx>=COLS||ny>=ROWS) return true;
+    if(ny>=0&&board[ny][nx]) return true;
+  }
+  return false;
+}
+function lock() {
+  piece.shape.forEach((r,ri)=>r.forEach((cell,ci)=>{
+    if(cell&&piece.y+ri>=0) board[piece.y+ri][piece.x+ci]=piece.color;
+  }));
+  clearLines();
+  piece=nextPiece; nextPiece=randomPiece(); drawNext();
+  if(collide(piece)) { endGame(); return; }
+}
+function clearLines() {
+  let cleared=0;
+  for(let r=ROWS-1;r>=0;r--) {
+    if(board[r].every(c=>c)) { board.splice(r,1); board.unshift(Array(COLS).fill(0)); cleared++; r++; }
+  }
+  if(!cleared) return;
+  const pts=[0,100,300,500,800][cleared]*level;
+  score+=pts; lines+=cleared; level=Math.floor(lines/10)+1;
+  dropInterval=Math.max(80,1000-(level-1)*80);
+  updateStats();
+  if(score>bestScore) { bestScore=score; document.getElementById('best-disp').textContent=bestScore; }
+  spawnCoins();
+  showToast(`+${pts} pts · ${cleared} line${cleared>1?'s':''}!`,'var(--cyan)');
+}
+function updateStats() {
+  document.getElementById('score-disp').textContent=score;
+  document.getElementById('level-disp').textContent=level;
+  document.getElementById('lines-disp').textContent=lines;
+  document.getElementById('h-score').textContent=score;
+  document.getElementById('level-bar').style.width=(lines%10)/10*100+'%';
+}
+function drawBlock(c,x,y,size,ctx2=ctx) {
+  ctx2.fillStyle=c; ctx2.fillRect(x*size+1,y*size+1,size-2,size-2);
+  ctx2.fillStyle='rgba(255,255,255,0.18)'; ctx2.fillRect(x*size+2,y*size+2,size-4,4);
+  ctx2.strokeStyle=c; ctx2.lineWidth=0.5; ctx2.globalAlpha=0.4;
+  ctx2.strokeRect(x*size,y*size,size,size); ctx2.globalAlpha=1;
+}
+function draw() {
+  ctx.fillStyle='#050c14'; ctx.fillRect(0,0,COLS*BLOCK,ROWS*BLOCK);
+  ctx.strokeStyle='rgba(0,245,255,0.04)'; ctx.lineWidth=1;
+  for(let r=0;r<ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*BLOCK);ctx.lineTo(COLS*BLOCK,r*BLOCK);ctx.stroke();}
+  for(let c=0;c<COLS;c++){ctx.beginPath();ctx.moveTo(c*BLOCK,0);ctx.lineTo(c*BLOCK,ROWS*BLOCK);ctx.stroke();}
+  board.forEach((row,r)=>row.forEach((cell,c)=>{if(cell)drawBlock(cell,c,r,BLOCK);}));
+  if(piece&&!gameOver){
+    let gy=0; while(!collide(piece,0,gy+1)) gy++;
+    ctx.globalAlpha=0.18;
+    piece.shape.forEach((r,ri)=>r.forEach((cell,ci)=>{
+      if(cell){ctx.fillStyle=piece.color;ctx.fillRect((piece.x+ci)*BLOCK+1,(piece.y+gy+ri)*BLOCK+1,BLOCK-2,BLOCK-2);}
+    }));
+    ctx.globalAlpha=1;
+    piece.shape.forEach((r,ri)=>r.forEach((cell,ci)=>{if(cell)drawBlock(piece.color,piece.x+ci,piece.y+ri,BLOCK);}));
+  }
+}
+function drawNext() {
+  nextCtx.fillStyle='#050c14'; nextCtx.fillRect(0,0,100,80);
+  if(!nextPiece) return;
+  const s=20, ox=Math.floor((5-nextPiece.shape[0].length)/2), oy=Math.floor((4-nextPiece.shape.length)/2);
+  nextPiece.shape.forEach((row,r)=>row.forEach((cell,c)=>{
+    if(cell){
+      nextCtx.fillStyle=nextPiece.color; nextCtx.fillRect((ox+c)*s+1,(oy+r)*s+1,s-2,s-2);
+      nextCtx.fillStyle='rgba(255,255,255,0.2)'; nextCtx.fillRect((ox+c)*s+2,(oy+r)*s+2,s-4,4);
+    }
+  }));
+}
+function gameLoop(ts) {
+  if(!running||gameOver||paused) return;
+  const dt=ts-(lastTime||ts); lastTime=ts; dropCounter+=dt;
+  if(dropCounter>=dropInterval){dropPiece();dropCounter=0;}
+  draw(); requestAnimationFrame(gameLoop);
+}
+function dropPiece() { if(collide(piece,0,1)) lock(); else piece.y++; }
+
+// ============================================================
+// START / END GAME
+// ============================================================
+async function startGame() {
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังดำเนินการ...';
+
+  try {
+    if (W.demo) {
+      if (W.bet > 0 && W.inGameBal < W.bet) {
+        showToast('❌ BNB ในเกมไม่พอ! กด DEPOSIT ก่อน','var(--red)');
+        btn.disabled=false; btn.textContent='▶ START GAME'; return;
+      }
+      if (W.bet > 0) {
+        W.inGameBal = +(W.inGameBal - W.bet).toFixed(6);
+        W.activeBet = W.bet;
+        W.inGame = true;
+        updateWalletUI();
+      }
+      _doStartGame();
+      return;
+    }
+
+    if (W.bet <= 0) {
+      showToast('❌ เลือก Bet ก่อน!','var(--red)');
+      btn.disabled=false; btn.textContent='▶ START GAME'; return;
+    }
+
+    if (W.inGame) {
+      showToast('⚠️ มีเกมค้างอยู่ กำลัง cancel...','var(--bnb)');
+      await contractCall('cancelGame', [], '0x0');
+      await refreshBalances();
+    }
+
+    if (W.inGameBal < W.bet) {
+      showToast(`❌ ต้องมี ${W.bet} BNB ในเกม ตอนนี้มี ${W.inGameBal.toFixed(4)}`,'var(--red)');
+      btn.disabled=false; btn.textContent='▶ START GAME'; return;
+    }
+
+    showPend('กำลัง Place Bet ใน Contract...');
+    const betWei = toWei(W.bet);
+    dbg(`placeBet: ${W.bet} BNB = ${betWei}`);
+    const betTxHash = await contractCall('placeBet', [betWei], '0x0');
+    hidePend();
+
+    await refreshBalances();
+    addTx('bet', W.bet, betTxHash, true);
+    showToast(`🎲 Bet ${W.bet} BNB!`, 'var(--bnb)');
+    _doStartGame();
+  } catch(e) {
+    hidePend();
+    btn.disabled=false; btn.textContent='▶ START GAME';
+    showToast('❌ '+(e.message||'Transaction failed'),'var(--red)');
+  }
+}
+
+function _doStartGame() {
+  initBoard();
+  score=0; level=1; lines=0; gameOver=false; paused=false; running=true;
+  dropInterval=1000; dropCounter=0; lastTime=0;
+  piece=randomPiece(); nextPiece=randomPiece(); drawNext();
+  updateStats();
+  document.getElementById('overlay').style.display='none';
+  requestAnimationFrame(gameLoop);
+}
+
+async function endGame() {
+  gameOver=true; running=false;
+  let won=0;
+
+  const ov = document.getElementById('overlay');
+  ov.style.display='flex';
+
+  if (W.demo) {
+    if (W.activeBet > 0 && score > 0) {
+      won = +(W.activeBet * score / 1000).toFixed(6);
+      won = Math.min(won, W.activeBet * 10);
+      W.inGameBal = +(W.inGameBal + won).toFixed(6);
+      W.totalWon = +(W.totalWon + won).toFixed(6);
+    }
+    W.activeBet = 0; W.inGame = false;
+    updateWalletUI(); spawnCoins();
+  } else {
+    ov.innerHTML = `
+      <div class="overlay-title" style="color:var(--red);font-size:20px;">GAME OVER</div>
+      <div class="overlay-sub">คะแนน: <span style="color:var(--bnb)">${score}</span><br>⏳ กำลังส่งคะแนน...</div>
+    `;
+    try {
+      showPend('กำลัง Submit Score...');
+      const scoreTxHash = await contractCall('submitScore', [score], '0x0');
+      hidePend();
+      await refreshBalances();
+      addTx('payout', W.bet, scoreTxHash, true);
+      spawnCoins();
+    } catch(e) {
+      hidePend();
+      showToast('❌ Submit score failed: '+(e.message||''),'var(--red)');
+    }
+    W.activeBet = 0; W.inGame = false;
+    updateWalletUI();
+  }
+
+  if (!W.demo) await refreshPlayerStats();
+
+  ov.innerHTML = `
+    <div class="overlay-title" style="color:var(--red);font-size:20px;letter-spacing:4px;">GAME OVER</div>
+    <div class="overlay-sub">
+      คะแนน: <span style="color:var(--bnb)">${score}</span><br>
+      Level: ${level} · Lines: ${lines}<br><br>
+      ${W.demo && won>0 ? `<span style="color:var(--green)">🏆 ได้รับ ${won.toFixed(4)} BNB! (Demo)</span>`
+        : !W.demo ? `<span style="color:var(--green)">✅ คะแนนส่งแล้ว<br>ยอดในสัญญา: ${W.inGameBal.toFixed(4)} BNB</span>`
+        : '<span style="color:var(--muted)">ไม่มี Bet หรือคะแนน 0</span>'}
+    </div>
+    <button class="overlay-btn" onclick="prepareOverlay()">▶ PLAY AGAIN</button>
+  `;
+}
+
+function prepareOverlay() {
+  const ov = document.getElementById('overlay');
+  ov.style.display='flex';
+  ov.innerHTML = `
+    <div class="overlay-title" style="color:var(--cyan);text-shadow:0 0 20px rgba(0,245,255,0.5);">BLOCK<span style="color:var(--bnb)">BOCK</span></div>
+    <div class="overlay-sub" id="overlay-sub">วาง Bet แล้วกดเริ่ม!<br><span style="color:var(--bnb)" id="overlay-bet-info"></span></div>
+    <button class="overlay-btn" id="start-btn" onclick="startGame()">▶ START GAME</button>
+  `;
+  updateOverlayBetInfo();
+}
+
+function updateOverlayBetInfo() {
+  const el = document.getElementById('overlay-bet-info');
+  if(el) el.textContent = W.bet > 0 ? `BET: ${W.bet} BNB` : 'ยังไม่ได้เลือก Bet';
+}
+
+// ============================================================
+// CONTROLS
+// ============================================================
+document.addEventListener('keydown', e => {
+  if(!running||gameOver) return;
+  if(e.key==='p'||e.key==='P'){paused=!paused;if(!paused){lastTime=0;requestAnimationFrame(gameLoop);}return;}
+  if(paused) return;
+  if(e.key==='ArrowLeft'){if(!collide(piece,-1,0))piece.x--;}
+  else if(e.key==='ArrowRight'){if(!collide(piece,1,0))piece.x++;}
+  else if(e.key==='ArrowDown'){dropPiece();dropCounter=0;}
+  else if(e.key==='ArrowUp'){
+    const rot=rotate(piece.shape);
+    if(!collide(piece,0,0,rot)) piece.shape=rot;
+    else if(!collide(piece,1,0,rot)){piece.x++;piece.shape=rot;}
+    else if(!collide(piece,-1,0,rot)){piece.x--;piece.shape=rot;}
+  }
+  else if(e.key===' '){e.preventDefault();while(!collide(piece,0,1))piece.y++;dropPiece();}
+  draw();
+});
+
+let txSX=0, txSY=0;
+document.addEventListener('touchstart',e=>{txSX=e.touches[0].clientX;txSY=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!running||gameOver||paused) return;
+  const dx=e.changedTouches[0].clientX-txSX, dy=e.changedTouches[0].clientY-txSY;
+  if(Math.abs(dx)>Math.abs(dy)){
+    if(dx>30&&!collide(piece,1,0)) piece.x++;
+    else if(dx<-30&&!collide(piece,-1,0)) piece.x--;
+  } else {
+    if(dy<-30){const rot=rotate(piece.shape);if(!collide(piece,0,0,rot))piece.shape=rot;}
+    else if(dy>30){dropPiece();dropCounter=0;}
+  }
+  draw();
+},{passive:true});
+
+// ============================================================
+// WEB3 WALLET
+// ============================================================
+async function connectWallet() {
+  const btn = document.getElementById('cs-connect-btn');
+  const statusEl = document.getElementById('cs-status');
+
+  if(!window.ethereum) {
+    statusEl.style.display='block';
+    statusEl.textContent='❌ ไม่พบ MetaMask กรุณาติดตั้งก่อน';
+    window.open('https://metamask.io','_blank');
+    return;
+  }
+  try {
+    btn.textContent='⏳ กำลังเชื่อมต่อ...';
+    const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
+    W.address = accounts[0];
+    await ensureBSCTestnet();
+    await refreshBalances();
+    launch(false);
+    showToast('✅ เชื่อมต่อ BSC Testnet สำเร็จ!','var(--green)');
+  } catch(e) {
+    btn.textContent='🦊 CONNECT METAMASK';
+    statusEl.style.display='block';
+    statusEl.textContent='❌ '+(e.message||'ยกเลิก');
+  }
+}
+
+async function ensureBSCTestnet() {
+  const chainId = await window.ethereum.request({method:'eth_chainId'});
+  dbg('chainId: '+chainId);
+  if(chainId !== CONFIG.BSC_TESTNET_CHAIN_ID) {
+    try {
+      await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CONFIG.BSC_TESTNET_CHAIN_ID}]});
+    } catch(err) {
+      if(err.code===4902) {
+        await window.ethereum.request({method:'wallet_addEthereumChain',params:[CONFIG.BSC_TESTNET]});
+      } else throw err;
+    }
+  }
+}
+
+function playDemo() {
+  W.demo=true; W.address='0xDEMO_MODE'; W.inGameBal=0.5; W.walletBal=0;
+  launch(true);
+  showToast('🎮 Demo Mode — BNB ไม่มีค่าจริง','var(--bnb)');
+}
+
+function launch(demo) {
+  document.getElementById('connect-screen').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('h-addr').textContent = W.address.length>12
+    ? W.address.slice(0,6)+'...'+W.address.slice(-4) : W.address;
+
+  if(CONFIG.CONTRACT_ADDRESS) {
+    document.getElementById('cs-contract-addr').textContent = CONFIG.CONTRACT_ADDRESS.slice(0,10)+'...';
+    document.getElementById('cs-contract-link').href = `${CONFIG.BSCSCAN_BASE}/address/${CONFIG.CONTRACT_ADDRESS}`;
+  }
+
+  canvas = document.getElementById('game-canvas');
+  ctx = canvas.getContext('2d');
+  nextCanvas = document.getElementById('next-canvas');
+  nextCtx = nextCanvas.getContext('2d');
+  ctx.fillStyle='#050c14'; ctx.fillRect(0,0,300,600);
+  nextCtx.fillStyle='#050c14'; nextCtx.fillRect(0,0,100,80);
+
+  updateWalletUI();
+
+  if(window.ethereum && !demo) {
+    window.ethereum.on('accountsChanged', a=>{
+      if(!a.length) location.reload();
+      else { W.address=a[0]; refreshBalances(); }
+    });
+    window.ethereum.on('chainChanged', ()=>location.reload());
+  }
+}
+
+// Function selectors (keccak256 ของ signature)
+const FN_SELECTORS = {
+  'deposit':         'd0e30db0',
+  'placeBet':        '10fe7c48',
+  'submitScore':     'aff0b297',
+  'cancelGame':      'd84c1ac9',
+  'withdraw':        '3ccfd60b',
+  'withdrawPartial': '1211540c',
+  'getPlayerInfo':   '59328401',
+  'contractBalance': '8b7afe2e',
+};
+
+function encodeCallData(fnName, params=[]) {
+  let data = '0x' + FN_SELECTORS[fnName];
+  for (const p of params) {
+    if (typeof p === 'string' && p.startsWith('0x')) {
+      // address → pad left to 32 bytes
+      data += p.slice(2).toLowerCase().padStart(64, '0');
+    } else {
+      // uint256
+      data += BigInt(p).toString(16).padStart(64, '0');
+    }
+  }
+  return data;
+}
+
+function toWei(bnb) {
+  // ใช้ string math เพื่อหลีกเลี่ยง floating point
+  const str = bnb.toFixed(18);
+  const [intStr, decStr = ''] = str.split('.');
+  const paddedDec = decStr.padEnd(18, '0').slice(0, 18);
+  const wei = BigInt(intStr) * BigInt('1000000000000000000') + BigInt(paddedDec);
+  return '0x' + wei.toString(16);
+}
+
+function fromWei(hexOrBigInt) {
+  if (!hexOrBigInt || hexOrBigInt === '0x') return 0;
+  try {
+    const n = typeof hexOrBigInt === 'bigint' ? hexOrBigInt : BigInt(hexOrBigInt);
+    return Number(n) / 1e18;
+  } catch(e) {
+    return parseInt(hexOrBigInt, 16) / 1e18;
+  }
+}
+
+
+async function rpcCall(method, params) {
+  const res = await fetch(CONFIG.RPC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc:'2.0', id:1, method, params })
+  });
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.message || 'RPC error');
+  return json.result;
+}
+
+
+async function contractView(fnName, params=[]) {
+  const data = encodeCallData(fnName, params);
+  dbg(`view ${fnName}: ${data.slice(0,20)}...`);
+  const result = await rpcCall('eth_call', [{ to: CONFIG.CONTRACT_ADDRESS, data }, 'latest']);
+  dbg(`view ${fnName} result: ${result ? result.slice(0,20) : 'null'}...`);
+  return result;
+}
+
+async function contractCall(fnName, params=[], value='0x0') {
+  if (!window.ethereum || W.demo) throw new Error('Not available');
+  const data = encodeCallData(fnName, params);
+  dbg(`call ${fnName}: data=${data.slice(0,20)}... value=${value}`);
+
+  const txHash = await window.ethereum.request({
+    method: 'eth_sendTransaction',
+    params: [{
+      from: W.address,
+      to: CONFIG.CONTRACT_ADDRESS,
+      value,
+      data,
+      gas: '0x1E8480', // 2,000,000
+    }]
+  });
+  dbg(`txHash: ${txHash}`);
+  showPend(`TX: ${txHash.slice(0,10)}... รอ confirm`);
+  const receipt = await waitTx(txHash);
+  dbg(`confirmed: status=${receipt.status}`);
+  return txHash;
+}
+
+async function waitTx(hash, maxRetries=40) {
+  for (let i = 0; i < maxRetries; i++) {
+    await sleep(3000); // รอ 3s ต่อรอบ
+    try {
+      // ใช้ RPC โดยตรงแทน MetaMask เพื่อให้ reliable กว่า
+      const receipt = await rpcCall('eth_getTransactionReceipt', [hash]);
+      if (receipt && receipt.blockHash) {
+        if (receipt.status === '0x0') throw new Error('Transaction reverted! ดู BscScan: ' + CONFIG.BSCSCAN_BASE + '/tx/' + hash);
+        dbg(`TX confirmed in block ${parseInt(receipt.blockNumber, 16)}`);
+        return receipt;
+      }
+    } catch(e) {
+      if (e.message.includes('reverted')) throw e;
+      dbg(`waitTx retry ${i+1}: ${e.message}`);
+    }
+  }
+  throw new Error('Transaction timeout — ลองกด ↺ เพื่อ refresh ยอด');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function parsePlayerInfo(hex) {
+  if (!hex || hex === '0x' || hex.length < 66) {
+    dbg('parsePlayerInfo: empty response');
+    return null;
+  }
+  const raw = hex.startsWith('0x') ? hex.slice(2) : hex;
+  dbg(`parsePlayerInfo raw (${raw.length} chars): ${raw.slice(0,40)}...`);
+
+  const slot = (i) => {
+    const s = raw.slice(i * 64, (i + 1) * 64);
+    return s || '0'.repeat(64);
+  };
+
+  const u256wei = (i) => {
+    const s = slot(i);
+    try { return Number(BigInt('0x' + s)) / 1e18; } catch(e) { return 0; }
+  };
+  const bool256 = (i) => {
+    const s = slot(i);
+    try { return BigInt('0x' + s) !== 0n; } catch(e) { return false; }
+  };
+  const u256int = (i) => {
+    const s = slot(i);
+    try { return Number(BigInt('0x' + s)); } catch(e) { return 0; }
+  };
+
+  const info = {
+    balance:     u256wei(0),
+    activeBet:   u256wei(1),
+    inGame:      bool256(2),
+    totalWon:    u256wei(3),
+    totalBet:    u256wei(4),
+    gamesPlayed: u256int(5),
+  };
+
+  dbg(`playerInfo: bal=${info.balance.toFixed(4)} bet=${info.activeBet.toFixed(4)} inGame=${info.inGame}`);
+  return info;
+}
+
+async function refreshBalances() {
+  if (W.demo) return;
+  try {
+    // wallet balance จาก RPC โดยตรง
+    const hexBal = await rpcCall('eth_getBalance', [W.address, 'latest']);
+    W.walletBal = fromWei(hexBal);
+    dbg(`walletBal: ${W.walletBal.toFixed(4)} BNB`);
+
+    // contract player info
+    await refreshPlayerStats();
+    updateWalletUI();
+  } catch(e) {
+    dbg('refreshBalances error: ' + e.message);
+    console.warn('refreshBalances error', e);
+  }
+}
+
+async function refreshPlayerStats() {
+  if (W.demo) return;
+  try {
+    // encode address เป็น 32-byte ABI parameter
+    const addrParam = '0x' + W.address.toLowerCase().replace('0x', '').padStart(64, '0');
+    dbg(`getPlayerInfo for ${W.address}`);
+
+    const raw = await contractView('getPlayerInfo', [addrParam]);
+
+    if (!raw || raw === '0x') {
+      dbg('getPlayerInfo returned empty — contract อาจยังไม่ถูก deploy หรือ address ผิด');
+      return;
+    }
+
+    const info = parsePlayerInfo(raw);
+    if (info) {
+      W.inGameBal   = info.balance;
+      W.activeBet   = info.activeBet;
+      W.inGame      = info.inGame;
+      W.totalWon    = info.totalWon;
+      W.totalBet    = info.totalBet;
+      W.gamesPlayed = info.gamesPlayed;
+      updateWalletUI();
+    }
+  } catch(e) {
+    dbg('refreshPlayerStats error: ' + e.message);
+    console.warn('refreshPlayerStats error', e);
+  }
+}
+
+// ============================================================
+// DEPOSIT / WITHDRAW
+// ============================================================
+async function deposit() {
+  const amt = parseFloat(document.getElementById('dep-inp').value);
+  if (!amt || amt < 0.0001) { showToast('❌ ใส่จำนวนก่อน', 'var(--red)'); return; }
+
+  if (W.demo) {
+    W.inGameBal = +(W.inGameBal + amt).toFixed(6);
+    updateWalletUI();
+    addTx('deposit', amt, 'DEMO_'+Date.now(), true);
+    spawnCoins();
+    showToast(`✅ เติม ${amt} BNB (Demo)`, 'var(--green)');
+    return;
+  }
+
+  const depBtn = document.getElementById('dep-btn');
+  depBtn.disabled = true;
+
+  try {
+    showPend('กรุณายืนยัน Deposit ใน MetaMask...');
+    const weiHex = toWei(amt);
+    dbg(`Deposit ${amt} BNB = ${weiHex} wei`);
+
+    // ✅ ส่ง deposit() พร้อม value = amt BNB
+    const txHash = await window.ethereum.request({
+      method: 'eth_sendTransaction',
+      params: [{
+        from: W.address,
+        to: CONFIG.CONTRACT_ADDRESS,
+        value: weiHex,
+        data: '0x' + FN_SELECTORS['deposit'], // deposit()
+        gas: '0x30D40', // 200,000
+      }]
+    });
+
+    dbg(`deposit txHash: ${txHash}`);
+    showPend(`TX: ${txHash.slice(0,10)}... รอ confirm`);
+
+    // ✅ รอ confirm จริงก่อนอ่านยอดใหม่
+    await waitTx(txHash);
+    hidePend();
+
+    // ✅ รอ 2 block เพิ่ม เพื่อให้ contract state update ก่อน
+    dbg('รอ 4s ก่อน refresh...');
+    await sleep(4000);
+
+    await refreshBalances();
+
+    addTx('deposit', amt, txHash, true);
+    spawnCoins();
+    document.getElementById('dep-inp').value = '';
+    showToast(`✅ Deposit ${amt} BNB สำเร็จ! ยอด: ${W.inGameBal.toFixed(4)} BNB`, 'var(--green)');
+  } catch(e) {
+    hidePend();
+    dbg('Deposit error: ' + e.message);
+    showToast('❌ ' + (e.message || 'Deposit failed'), 'var(--red)');
+  } finally {
+    depBtn.disabled = false;
+  }
+}
+
+async function withdraw() {
+  if (W.inGameBal <= 0) { showToast('❌ ไม่มี BNB ในเกม','var(--red)'); return; }
+  if (W.inGame) { showToast('❌ ต้องจบเกมก่อนถอน','var(--red)'); return; }
+
+  if (W.demo) {
+    const amt = W.inGameBal;
+    addTx('withdraw', amt, 'DEMO_W_'+Date.now(), true);
+    W.inGameBal = 0; updateWalletUI();
+    showToast('💸 ถอน (Demo)', 'var(--bnb)'); return;
+  }
+
+  try {
+    showPend('กำลัง Withdraw ทั้งหมด...');
+    const txHash = await contractCall('withdraw', [], '0x0');
+    hidePend();
+    addTx('withdraw', W.inGameBal, txHash, true);
+    await sleep(3000);
+    await refreshBalances();
+    showToast('✅ Withdraw สำเร็จ!', 'var(--green)');
+  } catch(e) {
+    hidePend();
+    showToast('❌ '+(e.message||'Withdraw failed'), 'var(--red)');
+  }
+}
+
+async function withdrawPartial() {
+  const amt = parseFloat(document.getElementById('wdraw-part-inp').value);
+  if (!amt || amt < 0.0001) { showToast('❌ ใส่จำนวนก่อน','var(--red)'); return; }
+  if (W.inGameBal < amt) { showToast('❌ ยอดไม่พอ','var(--red)'); return; }
+  if (W.inGame) { showToast('❌ ต้องจบเกมก่อน','var(--red)'); return; }
+
+  if (W.demo) {
+    W.inGameBal = +(W.inGameBal - amt).toFixed(6);
+    updateWalletUI();
+    showToast(`✅ ถอน ${amt} BNB (Demo)`, 'var(--green)'); return;
+  }
+
+  try {
+    showPend('กำลัง Withdraw บางส่วน...');
+    const weiHex = toWei(amt);
+    dbg(`withdrawPartial: ${amt} BNB = ${weiHex}`);
+    const txHash = await contractCall('withdrawPartial', [weiHex], '0x0');
+    hidePend();
+    addTx('withdraw', amt, txHash, true);
+    await sleep(3000);
+    await refreshBalances();
+    document.getElementById('wdraw-part-inp').value = '';
+    showToast(`✅ ถอน ${amt} BNB สำเร็จ!`, 'var(--green)');
+  } catch(e) {
+    hidePend();
+    showToast('❌ '+(e.message||'Withdraw failed'), 'var(--red)');
+  }
+}
+
+// ============================================================
+// BET UI
+// ============================================================
+function setBet(v) {
+  W.bet = v;
+  document.getElementById('bet-inp').value = v;
+  document.getElementById('cur-bet').textContent = v.toFixed(3) + ' BNB';
+  document.querySelectorAll('.bet-btn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.textContent) === v);
+  });
+  updateOverlayBetInfo();
+}
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'bet-inp') {
+    const v = parseFloat(e.target.value) || 0;
+    W.bet = v;
+    document.getElementById('cur-bet').textContent = v.toFixed(3) + ' BNB';
+    document.querySelectorAll('.bet-btn').forEach(b => b.classList.remove('active'));
+    updateOverlayBetInfo();
+  }
+});
+
+// ============================================================
+// UI UPDATES
+// ============================================================
+function updateWalletUI() {
+  document.getElementById('bnb-ingame').textContent = W.inGameBal.toFixed(4);
+  document.getElementById('bnb-wallet').textContent = W.walletBal.toFixed(4);
+  document.getElementById('h-bnb').textContent = W.inGameBal.toFixed(4);
+  document.getElementById('total-bet').textContent = W.totalBet.toFixed(4) + ' BNB';
+  document.getElementById('total-won').textContent = W.totalWon.toFixed(4) + ' BNB';
+  document.getElementById('games-played').textContent = W.gamesPlayed;
+
+  const abRow = document.getElementById('active-bet-row');
+  if (W.inGame && W.activeBet > 0) {
+    abRow.style.display = 'block';
+    document.getElementById('active-bet-amt').textContent = W.activeBet.toFixed(4);
+  } else {
+    abRow.style.display = 'none';
+  }
+}
+
+function addTx(type, amount, hash, ok) {
+  W.txs.unshift({type, amount, hash, ok, time: new Date().toLocaleTimeString('th-TH')});
+  if (W.txs.length > 30) W.txs.pop();
+  renderTxLog();
+}
+
+function renderTxLog() {
+  const el = document.getElementById('tx-log');
+  if (!W.txs.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:10px;text-align:center;padding:8px;">NO TXS YET</div>';
+    return;
+  }
+  const icons = {deposit:'⬆', withdraw:'⬇', bet:'🎲', payout:'🏆'};
+  el.innerHTML = W.txs.map(tx => {
+    const col = tx.ok ? 'var(--green)' : 'var(--red)';
+    const isHash = tx.hash.startsWith('0x') && tx.hash.length === 66;
+    const short = tx.hash.length > 14 ? tx.hash.slice(0,10)+'...' : tx.hash;
+    const link = isHash
+      ? `<span class="tx-link" onclick="window.open('${CONFIG.BSCSCAN_BASE}/tx/${tx.hash}','_blank')">${short}</span>`
+      : `<span style="color:var(--muted)">${short}</span>`;
+    return `<div class="tx-row">
+      <div class="tx-dot" style="background:${col}"></div>
+      <div>
+        <span style="color:${col};font-weight:bold;">${icons[tx.type]||'·'} ${typeof tx.amount==='number'?tx.amount.toFixed(4):tx.amount} BNB</span>
+        ${link}
+        <div style="font-size:9px;color:var(--muted)">${tx.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function showPend(msg) {
+  document.getElementById('pend-msg').textContent = msg;
+  document.getElementById('pending').classList.add('show');
+}
+function hidePend() {
+  document.getElementById('pending').classList.remove('show');
+}
+
+function spawnCoins() {
+  const items = ['🪙','⭐','💎','✨'];
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      const d = document.createElement('div');
+      d.className = 'cpop';
+      d.textContent = items[Math.floor(Math.random() * items.length)];
+      d.style.left = (30 + Math.random() * 40) + 'vw';
+      d.style.bottom = '20vh';
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 1500);
+    }, i * 100);
+  }
+}
+
+let _tt;
+function showToast(msg, color='var(--text)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.color = color; t.classList.add('show');
+  clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(async () => {
+  if (CONFIG.CONTRACT_ADDRESS) {
+    const el = document.getElementById('cs-contract-addr');
+    if (el) el.textContent = CONFIG.CONTRACT_ADDRESS.slice(0,6)+'...'+CONFIG.CONTRACT_ADDRESS.slice(-4);
+    const link = document.getElementById('cs-contract-link');
+    if (link) link.href = `${CONFIG.BSCSCAN_BASE}/address/${CONFIG.CONTRACT_ADDRESS}`;
+  }
+
+})();
+</script>
+</body>
+</html>
